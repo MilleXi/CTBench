@@ -1,0 +1,34 @@
+api:
+  api_key: YOUR_API_KEY_HERE
+
+data:
+  data_path: "YOUR_DATA_PATH_HERE"  # Path to your data folder
+  start_date: "2020-01-01"
+  end_date: "2024-12-31"
+
+model:
+  name: "example"  # Model name
+
+cuda:
+  use_cuda: True
+  device_id: 0  # GPU device ID
+
+predictive_utility:
+  do_predictive_utility: True
+  strategy: "long_short_50"  # Options: "long_short_50", "long_only_20", "proportion"
+
+statistical_arbitrage:
+  do_statistical_arbitrage: True
+  use_fee: True  # True for 0.0003 fee, False for 0 fee
+
+evaluation:
+  do_evaluation: True
+  curves_directory: "equity_curves"  # Directory containing equity curve files
+  file_pattern: "*equity_curve*.csv"  # Pattern to match equity curve files
+  evaluate_by_year: False  # True for yearly evaluation, False for full period
+  alpha: 0.05  # Significance level for VaR and ES (95% confidence level)
+  trading_frequency: "hourly"  # "hourly" or "daily" for annualization
+  years: [2021, 2022, 2023, 2024]  # Years to evaluate when evaluate_by_year is True
+  
+  # XGBoost prediction evaluation settings
+  xgboost_predictions_dir: "xgboost_predictions"  # Directory containing XGBoost prediction files

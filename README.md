@@ -119,7 +119,7 @@ class MyModelModel(nn.Module):
     def compute_windowed_residuals_for_training(self, data): ...
 ```
 
-3. Set `model.name: mymodel` in `unified_config.yaml`.
+3. Set `model.name: mymodel` in `config/config.yaml`.
 
 ---
 

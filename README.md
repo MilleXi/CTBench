@@ -1,6 +1,6 @@
 # CTBench
 
-A benchmark for ....
+This repository presents CTBench, the first comprehensive Time Series Generation benchmark tailored for the cryptocurrency domain. Thank you for your interest!
 
 ---
 

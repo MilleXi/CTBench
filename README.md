@@ -1,8 +1,23 @@
-# CTBench
+<div align= "center">
+  <h1> CTBench: Cryptocurrency Time Series Generation Benchmark </h1>
+</div>
 
 This repository presents CTBench, the first comprehensive Time Series Generation benchmark tailored for the cryptocurrency domain. Thank you for your interest!
 
+
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/ranking.png" alt="drawing" width="600"/>
+</p>
+
+
 ---
+
+## Overview of CTBench
+
+![Overall Architecture of CTBench](https://github.com/MilleXi/CTBench/blob/main/figures/overall_architecture.png))
+
+
+
 
 ## 🚀 Getting Started
 

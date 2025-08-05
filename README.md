@@ -13,19 +13,24 @@ This repository presents CTBench, the first comprehensive Time Series Generation
 ## Table of Contents
 
 - [Overview of CTBench](#overview-of-ctbench)
-- [Crypto-Centric Datasets](#crypto-centric-datasets)
-- [Dual-Task Benchmarks](#dual-task-benchmarks)
-- [Trading Strategy](#trading-strategy)
-- [Financial Evaluation Measure Suite](#financial-evaluation-measure-suite)
+    - [Crypto-Centric Datasets](#crypto-centric-datasets)
+    - [Dual-Task Benchmarks](#dual-task-benchmarks)
+    - [Trading Strategy](#trading-strategy)
+    - [Financial Evaluation Measure Suite](#financial-evaluation-measure-suite)
 - [TSG Model Zoo](#tsg-model-zoo)
-- [Benchmarking Results](#benchmarking-results)
-- [Recommendations](#recommendations)
+    - [Benchmarking Results](#benchmarking-results)
+        - [Predictive Utility Task](#predictive-utility-task)
+        - [Statistical Arbitrage Task](#statistical-arbitrage-task)
+    - [Recommendations](#recommendations)
 - [Getting Started with CTBench](#getting-started-with-ctbench)
-- [Environment Setup and Configuration](#environment-setup-and-configuration)
-- [Benchmark Tasks](#benchmark-tasks)
-- [Running CTBench](#running-ctbench)
-- [Creating a Custom Model](#creating-a-custom-model)
-- [Output Structure](#output-structure)
+    - [Environment Setup and Configuration](#environment-setup-and-configuration)
+    - [Benchmark Tasks](#benchmark-tasks)
+        - [Predictive Utility Task](#predictive-utility-task)
+        - [Statistical Arbitrage Task](#statistical-arbitrage-task)
+        - [Evaluation](#evaluation)
+    - [Running CTBench](#running-ctbench)
+        - [Creating a Custom Model](#creating-a-custom-model)
+        - [Output Structure](#output-structure)
 
 
 
@@ -275,7 +280,7 @@ This will:
 * Run evaluation if enabled
 
 
-### Creating a Custom Model
+#### Creating a Custom Model
 
 1. Add a new file in `model/`, e.g. `model/mymodel.py`
 2. Define a class `MyModelModel` with the required interface:
@@ -292,7 +297,7 @@ class MyModelModel(nn.Module):
 3. Set `model.name: mymodel` in `config/config.yaml`.
 
 
-### Output Structure
+#### Output Structure
 
 * `equity_curves/`: strategy performance CSVs
 * `xgboost_predictions/`: predictive regression results

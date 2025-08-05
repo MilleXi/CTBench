@@ -38,7 +38,9 @@ This repository presents CTBench, the first comprehensive Time Series Generation
 
 ## Overview of CTBench
 
-![Overall Architecture of CTBench](https://github.com/MilleXi/CTBench/blob/main/figures/overall_architecture.png)
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/overall_architecture.png" alt="drawing" width="80%"/>
+</p>
 
 
 
@@ -49,13 +51,17 @@ This repository presents CTBench, the first comprehensive Time Series Generation
 CTBench presents a meticulously curated, publicly available cryptocurrency dataset collected from major global exchanges. The data undergoes a standardized preprocessing pipeline with configurable options and feature selections tailored to the unique dynamics of crypto markets.
 
 
-![Datasets](https://github.com/MilleXi/CTBench/blob/main/figures/datasets.png)
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/datasets.png" alt="drawing" width="80%"/>
+</p>
 
 
 ### Dual-Task Benchmarks
 To bridge synthetic TSG with practical financial use, CTBench introduces dual-task benchmarks assessing both statistical similarity and the functional realism and trading utility of synthetic data. These tasks probe complementary aspects of TSG models: generation quality through predictive utility and reconstruction fidelity via tradable residual signals.
 
-![Dual-Task Benchmarks](https://github.com/MilleXi/CTBench/blob/main/figures/dual_task_benchmarks.png)
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/dual_task_benchmarks.png" alt="drawing" width="80%"/>
+</p>
 
 
 ### Trading Strategy
@@ -152,14 +158,22 @@ CTBench summarizes popular TSG methods with their backbone models and financial 
 
 #### Predictive Utility Task
 
-![Predictive Utility Task](https://github.com/MilleXi/CTBench/blob/main/figures/predictive_utility_results.png)
-![Predictive Utility Task (Rankings)](https://github.com/MilleXi/CTBench/blob/main/figures/predictive_utility_rankings.png)
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/predictive_utility_results.png" alt="drawing" width="80%"/>
+</p>
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/predictive_utility_rankings.png" alt="drawing" width="80%"/>
+</p>
 
 
 #### Statistical Arbitrage Task
 
-![Statistical Arbitrage Task](https://github.com/MilleXi/CTBench/blob/main/figures/statistical_arbitrage_results.png)
-![Statistical Arbitrage Task (Rankings)](https://github.com/MilleXi/CTBench/blob/main/figures/statistical_arbitrage_rankings.png)
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/statistical_arbitrage_results.png" alt="drawing" width="80%"/>
+</p>
+<p align="center">
+<img src="https://github.com/MilleXi/CTBench/blob/main/figures/statistical_arbitrage_rankings.png" alt="drawing" width="80%"/>
+</p>
 
 
 ### Recommendations

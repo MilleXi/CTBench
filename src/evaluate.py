@@ -124,7 +124,14 @@ def compute_metrics(df, trading_frequency='hourly', alpha=0.05):
 
 def calc_ic_ir_cross_sectional(df):
     """
-    计算横截面 IC / IR：对每个时间点（t）计算 Spearman rank corr，最后取均值和标准差。
+    Calculate Information Coefficient (IC) and Information Ratio (IR) for cross-sectional data.
+    Parameters:
+    -----------
+    df : pd.DataFrame
+        DataFrame with 'timestamp', 'y_true', and 'y_pred' columns
+    Returns:
+    --------
+    tuple: (IC mean, IR)
     """
     ic_list = []
     for t, group in df.groupby("timestamp"):
@@ -139,7 +146,7 @@ def calc_ic_ir_cross_sectional(df):
 
     ic_array = np.array(ic_list)
     ic_mean = np.mean(ic_array)
-    ic_std = np.std(ic_array) + 1e-8  # 避免除零
+    ic_std = np.std(ic_array) + 1e-8  
     ir = ic_mean / ic_std
     return ic_mean, ir
 
@@ -161,7 +168,7 @@ def evaluate_xgboost_predictions(config: Dict[str, Any]):
     # Check evaluation mode
     evaluate_by_year_flag = config['evaluation'].get('evaluate_by_year', False)
     
-    # === 按文件夹名年份分组收集数据 ===
+
     grouped_dfs = defaultdict(list)
     
     for folder in sorted(os.listdir(predictions_dir)):
@@ -203,7 +210,7 @@ def evaluate_xgboost_predictions(config: Dict[str, Any]):
         return
     
     if evaluate_by_year_flag:
-        # === 按文件夹年份分组评估 ===
+        
         print("\n[Per-Year XGBoost Metrics]")
         print(f"{'Year':<6} {'MSE':<12} {'MAE':<8} {'IC':<8} {'IR':<8}")
         print("-" * 50)
@@ -241,7 +248,7 @@ def evaluate_xgboost_predictions(config: Dict[str, Any]):
             
             print(f"{year:<6} {mse:<12.6f} {mae:<8.6f} {ic:<8.4f} {ir:<8.4f}")
     else:
-        # === 合并所有数据用于整体评估 ===
+
         all_df = pd.concat([df for dfs in grouped_dfs.values() for df in dfs], ignore_index=True)
         
         if all_df.empty:

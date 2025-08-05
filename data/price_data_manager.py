@@ -9,7 +9,7 @@ class PriceDataManager:
     Manages in-memory price data for multiple symbols with efficient queries.
     """
 
-    def __init__(self, base_folder: str = "data/bn-price-1h"):
+    def __init__(self, base_folder):
         """
         Initialize the manager by loading all CSVs from the specified base folder.
         """
@@ -203,45 +203,3 @@ class PriceDataManager:
         else:
             return slice_data
 
-
-import time
-from datetime import datetime
-
-def example_usage():
-    # Instantiate the manager
-    manager = PriceDataManager(base_folder="data/bn-price-1h")
-
-    # Let's pick a sample timestamp. 
-    # For instance, "2024-03-03 16:59:00" in UTC => convert to Unix timestamp in seconds.
-    sample_dt = datetime(2024, 3, 3, 16, 59)
-    sample_ts = int(time.mktime(sample_dt.timetuple()))
-
-    print(f"Sample datetime: {sample_dt} => timestamp={sample_ts}")
-
-    # 1) Check which symbols have data covering this timestamp:
-    available_syms = manager.get_available_symbols(sample_ts)
-    print(f"Symbols available at {sample_dt}: {available_syms}")
-
-    # 2) Let's say we want to get price info for BTCUSDT at that same time
-    symbol = "BTCUSDT"
-    price_info = manager.get_price_info(symbol, sample_ts)
-    if price_info is None:
-        print(f"No data for {symbol} at {sample_dt}")
-    else:
-        print(f"Data for {symbol} at or before {sample_dt} (timestamp={price_info['timestamp']}):")
-        print(price_info)
-
-    # 3) Another query for a different symbol and a different time
-    symbol2 = "ETHUSDT"
-    dt2 = datetime(2024, 3, 5, 10, 30)  # 2024-03-05 10:30
-    ts2 = int(time.mktime(dt2.timetuple()))
-    
-    price_info2 = manager.get_price_info(symbol2, ts2)
-    if price_info2 is None:
-        print(f"No data for {symbol2} at {dt2}")
-    else:
-        print(f"Data for {symbol2} at or before {dt2} (timestamp={price_info2['timestamp']}):")
-        print(price_info2)
-
-if __name__ == "__main__":
-    example_usage()

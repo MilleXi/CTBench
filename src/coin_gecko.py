@@ -485,30 +485,3 @@ class CoinGeckoClient:
                     chosen_val = val
         
         return chosen_val
-
-
-
-# -----------------
-# Example Usage
-# -----------------
-if __name__ == "__main__":
-    # Replace with your actual Pro API key
-    API_KEY = "CG-3zfnL6zb9Eoeen6nn4Vcx9xv"
-    
-    # Create a Redis client. Adjust host/port as needed.
-    r_client = redis.Redis(host="localhost", port=6379, db=0)
-    
-    # Instantiate the CoinGeckoClient
-    client = CoinGeckoClient(api_key=API_KEY, redis_client=r_client)
-    
-    # 1) Get historical chart data for Bitcoin in USD
-    # chart_data = client.get_coin_market_chart_range(
-    #     coin_id="bitcoin",
-    #     vs_currency="usd",
-    #     from_timestamp=1609459200,  # 2021-01-01
-    #     to_timestamp=1640908800,    # 2021-12-31
-    # )
-    # print("\nHistorical Chart Data (USD):")
-    # print(chart_data)
-    print(client.get_circulating_supply("REZ", 1722016000))
-    print(client.get_circulating_supply("REZ", 1738022400))

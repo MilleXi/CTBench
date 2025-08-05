@@ -158,7 +158,7 @@ def extract_tsfresh_features(df):
 
 
 if __name__ == "__main__":
-    df = load_data('data/bn-spot-price-1h')
+    df = load_data('data/pricedata')
     print(df.info())
     alphas = compute_alpha_for_ocr_df(df)
     # print the summary of the df, e.g. index names, columns, etc.
@@ -168,4 +168,4 @@ if __name__ == "__main__":
     print(alphas.index.names)
     print(alphas.columns)
     # alphas = compute_alpha_for_df(df)
-    # alphas.to_csv('data/spot-1h-alphas-ocr.csv')
+ 

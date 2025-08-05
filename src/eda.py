@@ -1192,7 +1192,7 @@ def analyze_yearly_performance(df, cg_client):
         if bottom_symbols:
              plot_yearly_performance_single_group(df_year_prices, bottom_symbols, 'Bottom', year, num_each)
 
-df = load_raw_data("2020-01-01", "2024-12-31", 'bn-spot-price-1h')
+df = load_raw_data("2020-01-01", "2024-12-31", 'pricedata')
 # df looks like:
 #                                           Open      High       Low    Close       Volume
 # Open timestamp milliseconds symbol                                                      

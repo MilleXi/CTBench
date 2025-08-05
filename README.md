@@ -30,6 +30,17 @@ To bridge synthetic TSG with practical financial use, CTBench introduces dual-ta
 ![Dual-Task Benchmarks](https://github.com/MilleXi/CTBench/blob/main/figures/dual_task_benchmarks.png)
 
 
+### Trading Strategy
+CTBench is explicitly designed to be **strategy-agnostic**, evaluating TSG models across a spectrum of trading paradigms to ensure broad applicability. We summarize three canonical strategies widely used in crypto trading:
+
+* S1: Cross-Sectional Momentum (CSM)
+* S2: Long-Only Top-Quantile (LOTQ)
+* S3: Proportional-Weighting (PW)
+
+
+
+
+
 ### Financial Evaluation Measure Suite
 
 CTBench organizes eleven well-established evaluation metrics into five categories, each answering a distinct question practitioners face when considering synthetic data for production.

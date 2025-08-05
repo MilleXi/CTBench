@@ -17,7 +17,7 @@ This repository presents CTBench, the first comprehensive Time Series Generation
     - [Dual-Task Benchmarks](#dual-task-benchmarks)
     - [Trading Strategy](#trading-strategy)
     - [Financial Evaluation Measure Suite](#financial-evaluation-measure-suite)
-- [TSG Model Zoo](#tsg-model-zoo)
+    - [TSG Model Zoo](#tsg-model-zoo)
     - [Benchmarking Results](#benchmarking-results)
         - [Predictive Utility Task](#predictive-utility-task)
         - [Statistical Arbitrage Task](#statistical-arbitrage-task)

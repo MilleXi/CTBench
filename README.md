@@ -10,6 +10,25 @@ This repository presents CTBench, the first comprehensive Time Series Generation
 </p>
 
 
+## Table of Contents
+
+- [Overview of CTBench](#overview-of-ctbench)
+- [Crypto-Centric Datasets](#crypto-centric-datasets)
+- [Dual-Task Benchmarks](#dual-task-benchmarks)
+- [Trading Strategy](#trading-strategy)
+- [Financial Evaluation Measure Suite](#financial-evaluation-measure-suite)
+- [TSG Model Zoo](#tsg-model-zoo)
+- [Benchmarking Results](#benchmarking-results)
+- [Recommendations](#recommendations)
+- [Getting Started with CTBench](#getting-started-with-ctbench)
+- [Environment Setup and Configuration](#environment-setup-and-configuration)
+- [Benchmark Tasks](#benchmark-tasks)
+- [Running CTBench](#running-ctbench)
+- [Creating a Custom Model](#creating-a-custom-model)
+- [Output Structure](#output-structure)
+
+
+
 ---
 
 ## Overview of CTBench

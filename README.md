@@ -110,14 +110,44 @@ CTBench summarizes popular TSG methods with their backbone models and financial 
 | 2024 | TimeLDM       | Diffusion + VAE  | Stocks                           |
 
 
+### Benchmarking Results
+
+#### Predictive Utility Task
+
+![Predictive Utility Task](https://github.com/MilleXi/CTBench/blob/main/figures/predictive_utility_results.png)
+![Predictive Utility Task (Rankings)](https://github.com/MilleXi/CTBench/blob/main/figures/predictive_utility_rankings.png)
 
 
+#### Statistical Arbitrage Task
 
+![Statistical Arbitrage Task](https://github.com/MilleXi/CTBench/blob/main/figures/statistical_arbitrage_results.png)
+![Statistical Arbitrage Task (Rankings)](https://github.com/MilleXi/CTBench/blob/main/figures/statistical_arbitrage_rankings.png)
+
+
+### Recommendations
+
+
+CTBench reveal a four-way trade-off among TSG model families:
+1. VAE-based models ensure stable reconstruction but might under-react to fast-changing regimes. 
+2. GAN-based approaches extract trend alpha but suffer from volatility-induced instability.
+3. Diffusion models handle regime clustering and fat tails well, but degrade under low signal regimes.
+4. Flow-based models prioritize likelihood but offer limited utility, while mixed-type ones are efficient but inconsistent in risk–return.
+
+Based on these findings, CTBench distills them into scenario-based actionable recommendations for the end-users.
+
+
+| Scenario                             | Recommended TSG Models                                                  | Rationale                                                                                                               |
+|--------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| Trend-following / Directional Markets | COSCI-GAN, KoVAE                                                         | COSCI-GAN amplifies trend and dispersion; KoVAE offers alpha with higher drawdowns                                       |
+| Mean-reverting / Range-bound Regimes | TimeVAE, Fourier-Flow, Diffusion-TS                                      | TimeVAE/Fourier-Flow provide balance; Diffusion-TS preserves rank order                                                  |
+| Fee-sensitive / Low-turnover Settings| TimeVAE, Diffusion-TS                                                    | Smooth residuals, stable Sharpe under transaction costs                                                                  |
+| Risk Tolerance / Portfolio Design    | KoVAE, LS4, TimeVAE, Diffusion-TS, FIDE                                  | KoVAE/LS4 maximize returns with risk; TimeVAE/Diffusion-TS balance Sharpe and drawdown; FIDE is defensive                |
+| Deployment Efficiency                | TimeVAE, LS4                                                             | Fast retraining and low-latency inference; diffusion models better suited for offline use                                |
 
 
 ## Getting Started with CTBench
 
-### 1. Environment Setup
+### Environment Setup and Configuration
 
 We recommend using `conda`:
 
@@ -126,8 +156,6 @@ conda create -n ctbench python=3.11
 conda activate ctbench
 pip install -r requirements.txt
 ```
-
-### 2. Configuration
 
 Edit the file: `config/config.yaml`
 
@@ -143,11 +171,10 @@ statistical_arbitrage:
 evaluation:
 ```
 
----
 
-## Benchmark Tasks
+### Benchmark Tasks
 
-### 1. Predictive Utility Task (`predictive_utility.py`)
+#### 1. Predictive Utility Task (`predictive_utility.py`)
 
 > Evaluate **how well the generated synthetic data** supports predictive alpha modeling and trading.
 
@@ -162,7 +189,7 @@ Key config entries:
 * `predictive_utility.strategy`: choose trading strategy (`long_only_20`, `long_short_50`, etc.)
 * `predictive_utility.use_fee`: whether to simulate transaction costs
 
-### 2. Statistical Arbitrage Task (`statistical_arbitrage.py`)
+#### 2. Statistical Arbitrage Task (`statistical_arbitrage.py`)
 
 > Tests the ability to reconstruct residuals and **generate tradeable mean-reverting signals**.
 
@@ -176,7 +203,7 @@ Key config entries:
 * `statistical_arbitrage.do_statistical_arbitrage`: enable this module
 * `statistical_arbitrage.use_fee`: whether to include transaction costs
 
-### 3. Evaluation (`evaluate.py`)
+#### 3. Evaluation (`evaluate.py`)
 
 > Analyze performance using standard financial measures.
 
@@ -198,9 +225,9 @@ Config entries:
 * `evaluation.file_pattern`: filter curve files
 * `evaluation.curves_directory`: location of equity curves
 
----
 
-## ⚙️ Running CTBench
+
+### Running CTBench
 
 To run strategies defined in your config:
 
@@ -214,9 +241,8 @@ This will:
 * Execute `predictive_utility`, `statistical_arbitrage`, or both
 * Run evaluation if enabled
 
----
 
-## 🧩 Creating a Custom Model
+### Creating a Custom Model
 
 1. Add a new file in `model/`, e.g. `model/mymodel.py`
 2. Define a class `MyModelModel` with the required interface:
@@ -232,9 +258,8 @@ class MyModelModel(nn.Module):
 
 3. Set `model.name: mymodel` in `config/config.yaml`.
 
----
 
-## 📂 Output Structure
+### Output Structure
 
 * `equity_curves/`: strategy performance CSVs
 * `xgboost_predictions/`: predictive regression results

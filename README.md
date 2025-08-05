@@ -14,12 +14,108 @@ This repository presents CTBench, the first comprehensive Time Series Generation
 
 ## Overview of CTBench
 
-![Overall Architecture of CTBench](https://github.com/MilleXi/CTBench/blob/main/figures/overall_architecture.png))
+![Overall Architecture of CTBench](https://github.com/MilleXi/CTBench/blob/main/figures/overall_architecture.png)
 
 
 
 
-## 🚀 Getting Started
+### Crypto-Centric Datasets
+
+![Datasets](https://github.com/MilleXi/CTBench/blob/main/figures/datasets.png)
+
+
+### Dual-Task Benchmarks
+To bridge synthetic TSG with practical financial use, CTBench introduces dual-task benchmarks assessing both statistical similarity and the functional realism and trading utility of synthetic data. These tasks probe complementary aspects of TSG models: generation quality through predictive utility and reconstruction fidelity via tradable residual signals.
+
+![Dual-Task Benchmarks](https://github.com/MilleXi/CTBench/blob/main/figures/dual_task_benchmarks.png)
+
+
+### Financial Evaluation Measure Suite
+
+CTBench organizes eleven well-established evaluation metrics into five categories, each answering a distinct question practitioners face when considering synthetic data for production.
+
+**Error-based Evaluation**
+* E1: Mean Squared Error (MSE) 
+* E2: Mean Absolute Error (MAE)
+
+
+**Rank-based Evaluation**
+* E3: Information Coefficient (IC)
+* E4: Information Ratio (IR)
+
+**Trading Performance**
+* E5: Compound Annual Growth Rate (CAGR)
+* E6: Sharpe Ratio (SR)
+
+**Risk Assessment Metrics**
+* E7: Maximum Drawdown (MDD)
+* E8: Value at Risk (VaR)
+* E9: Expected Shortfall (ES) 
+
+**Efficiency**
+* E10: Training Time
+* E11: Inference Time
+
+
+
+
+
+### TSG Model Zoo
+
+
+CTBench summarizes popular TSG methods with their backbone models and financial datasets used.
+
+
+| Year | Method        | Backbone         | Financial Datasets Used         |
+|------|---------------|------------------|----------------------------------|
+| 2016 | C-RNN-GAN     | GAN              | /                                |
+| 2017 | RCGAN         | GAN              | /                                |
+| 2018 | T-CGAN        | GAN              | /                                |
+| 2019 | TimeGAN       | GAN              | Stocks                           |
+| 2019 | WaveGAN       | GAN              | /                                |
+| 2020 | COT-GAN       | GAN              | /                                |
+| 2020 | DoppelGANger  | GAN              | /                                |
+| 2020 | Quant-GAN     | GAN              | SPX                              |
+| 2020 | SigCWGAN      | GAN              | SPX & DJI                        |
+| 2020 | TSGAN         | GAN              | /                                |
+| 2021 | RTSGAN        | GAN              | Stocks                           |
+| 2021 | Sig-WGAN      | GAN              | SPX & DJI                        |
+| 2021 | TimeGCI       | GAN              | /                                |
+| 2022 | CEGEN         | GAN              | Stocks & Electric Price          |
+| 2022 | COSCI-GAN     | GAN              | /                                |
+| 2022 | PSA-GAN       | GAN              | /                                |
+| 2022 | TsT-GAN       | GAN              | Stocks                           |
+| 2022 | TTS-GAN       | GAN              | /                                |
+| 2023 | AEC-GAN       | GAN              | /                                |
+| 2023 | TT-AAE        | GAN              | Stocks                           |
+| 2021 | TimeVAE       | VAE              | Stocks                           |
+| 2023 | CRVAE         | VAE              | /                                |
+| 2023 | TimeVQVAE     | VAE              | /                                |
+| 2024 | KoVAE         | VAE              | Stocks                           |
+| 2023 | DiffTime      | Diffusion        | Stocks                           |
+| 2023 | TSGM          | Diffusion        | Stocks                           |
+| 2024 | Diffusion-TS  | Diffusion        | Stocks                           |
+| 2024 | FIDE          | Diffusion        | Stocks                           |
+| 2024 | ImagenTime    | Diffusion        | Stocks                           |
+| 2024 | SDformer      | Diffusion        | Stocks                           |
+| 2025 | PaD-TS        | Diffusion        | Stocks                           |
+| 2020 | CTFP          | Flow             | /                                |
+| 2021 | Fourier-Flow  | Flow             | Stocks                           |
+| 2024 | FlowTS        | Flow             | Stocks                           |
+| 2018 | Neural ODE    | ODE + RNN        | /                                |
+| 2019 | ODE-RNN       | ODE + RNN        | /                                |
+| 2021 | Neural SDE    | ODE + GAN        | Stocks                           |
+| 2022 | GT-GAN        | ODE + GAN        | Stocks                           |
+| 2023 | LS4           | ODE + VAE        | /                                |
+| 2024 | TimeLDM       | Diffusion + VAE  | Stocks                           |
+
+
+
+
+
+
+
+## Getting Started with CTBench
 
 ### 1. Environment Setup
 
@@ -49,15 +145,15 @@ evaluation:
 
 ---
 
-## 🧠 Strategy Modules
+## Benchmark Tasks
 
-### 1. Predictive Utility (`predictive_utility.py`)
+### 1. Predictive Utility Task (`predictive_utility.py`)
 
 > Evaluate **how well the generated synthetic data** supports predictive alpha modeling and trading.
 
-* Trains XGBoost on features extracted from synthetic data.
+* Trains a time series forecasting model on features extracted from synthetic data.
 * Predicts log returns and simulates trading strategies.
-* Logs IC (Information Coefficient), IR (Information Ratio), and other performance metrics.
+* Logs performance measures.
 * Saves predictions and equity curves.
 
 Key config entries:
@@ -66,12 +162,12 @@ Key config entries:
 * `predictive_utility.strategy`: choose trading strategy (`long_only_20`, `long_short_50`, etc.)
 * `predictive_utility.use_fee`: whether to simulate transaction costs
 
-### 2. Statistical Arbitrage (`statistical_arbitrage.py`)
+### 2. Statistical Arbitrage Task (`statistical_arbitrage.py`)
 
 > Tests the ability to reconstruct residuals and **generate tradeable mean-reverting signals**.
 
 * Uses your model to reconstruct real returns.
-* Fits OU (Ornstein-Uhlenbeck) model with jump risk.
+* Fits an OU (Ornstein-Uhlenbeck) model.
 * Calculates **S-scores** and makes long/short decisions.
 * Tracks portfolio equity over time.
 
@@ -82,11 +178,11 @@ Key config entries:
 
 ### 3. Evaluation (`evaluate.py`)
 
-> Analyze performance using standard financial metrics.
+> Analyze performance using standard financial measures.
 
 * Automatically loads curve files from trading modules.
 * Supports **yearly** or **full-period** evaluation.
-* Outputs metrics:
+* Outputs measures.
 
   * CAGR (Compound Annual Growth Rate)
   * Sharpe Ratio

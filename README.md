@@ -19,7 +19,11 @@ This repository presents CTBench, the first comprehensive Time Series Generation
 
 
 
+
 ### Crypto-Centric Datasets
+
+CTBench presents a meticulously curated, publicly available cryptocurrency dataset collected from major global exchanges. The data undergoes a standardized preprocessing pipeline with configurable options and feature selections tailored to the unique dynamics of crypto markets.
+
 
 ![Datasets](https://github.com/MilleXi/CTBench/blob/main/figures/datasets.png)
 
@@ -72,7 +76,6 @@ CTBench organizes eleven well-established evaluation metrics into five categorie
 
 
 ### TSG Model Zoo
-
 
 CTBench summarizes popular TSG methods with their backbone models and financial datasets used.
 

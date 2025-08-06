@@ -485,7 +485,7 @@ def evaluate_by_year(config: Dict[str, Any]):
 
 def main():
     """Main evaluation function."""
-    config = load_config("unified_config.yaml")  # Use unified config
+    config = load_config("config.yaml")  # Use unified config
     
     # Check if evaluation is enabled
     if not config.get('evaluation', {}).get('do_evaluation', False):

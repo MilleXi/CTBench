@@ -2,7 +2,7 @@ import yaml
 import sys
 from typing import Dict, Any
 
-def load_config(config_path: str = "unified_config.yaml") -> Dict[str, Any]:
+def load_config(config_path: str = "config.yaml") -> Dict[str, Any]:
     """Load configuration from YAML file."""
     with open(config_path, 'r') as file:
         config = yaml.safe_load(file)
@@ -11,7 +11,7 @@ def load_config(config_path: str = "unified_config.yaml") -> Dict[str, Any]:
 def main():
     """Main function to run either or both strategies based on configuration."""
     # Load configuration
-    config = load_config("unified_config.yaml")
+    config = load_config("config.yaml")
     
     print("=== Unified Trading Strategy Runner ===")
     print(f"Model: {config['model']['name']}")

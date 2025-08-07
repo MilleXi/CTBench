@@ -11,7 +11,7 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error
 from scipy.stats import spearmanr
 
 
-def load_config(config_path: str = "evaluation_config.yaml") -> Dict[str, Any]:
+def load_config(config_path: str = "config.yaml") -> Dict[str, Any]:
     """Load configuration from YAML file."""
     with open(config_path, 'r') as file:
         config = yaml.safe_load(file)
@@ -485,7 +485,7 @@ def evaluate_by_year(config: Dict[str, Any]):
 
 def main():
     """Main evaluation function."""
-    config = load_config("config.yaml")  # Use unified config
+    config = load_config("config/config.yaml")  # Use unified config
     
     # Check if evaluation is enabled
     if not config.get('evaluation', {}).get('do_evaluation', False):

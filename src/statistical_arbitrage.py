@@ -14,7 +14,7 @@ from torch.utils.tensorboard import SummaryWriter
 # Import your existing modules
 from model.utils import create_sliding_windows
 from src.utils import StandardScaler
-from trade_sim import TradeSimulator
+from src.trade_sim import TradeSimulator
 from data.features import get_marketcap_usd
 from src.data_helpers import load_data
 from src.benchmark import ModelType, save_to_file, load_from_file, _get_or_init_cg_client, compute_symbol_values, debug
@@ -188,7 +188,7 @@ def initialize_model(model_name: str, config: Dict[str, Any], num_features: int,
     # Import the model class dynamically from the model folder
     try:
         # Assume the model class name follows convention: ModelNameModel
-        module_name = f"models.{model_name}"
+        module_name = f"model.{model_name}"
         class_name = f"{model_name.title()}Model"
         
         # Import the module
@@ -351,7 +351,7 @@ def handle_windowed_strategy(
                     new_val = current_values.get(sym, 0.0)
                     gains[sym] = new_val - old_val
 
-                # Sort by largest gains
+                # Sort by largest gainsget_marketcap_usd
                 sorted_gains = sorted(gains.items(), key=lambda x: x[1], reverse=True)
                 debug("Symbol Gains Over Last Iteration:")
                 for sym, g in sorted_gains:
@@ -385,7 +385,8 @@ def backtest(config: Dict[str, Any]):
     combined_data = load_data(
         config['data']['start_date'], 
         config['data']['end_date'], 
-        folder=config['data']['data_path']
+        basename=os.path.basename(config['data']['data_path']),
+        folder=config['data']['data_path'],
     )
     
     if combined_data.empty:

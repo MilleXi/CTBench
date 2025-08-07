@@ -14,7 +14,7 @@ import calendar # <-- Add calendar import for month names
 import matplotlib.ticker as mtick # <-- Add ticker import for formatting
 import yaml
 
-def load_config(path="config.yaml"):
+def load_config(path="config/config.yaml"):
     with open(path, 'r') as f:
         return yaml.safe_load(f)
 
@@ -1191,8 +1191,17 @@ def analyze_yearly_performance(df, cg_client):
              plot_yearly_performance_single_group(df_year_prices, middle_symbols, 'Middle', year, num_each)
         if bottom_symbols:
              plot_yearly_performance_single_group(df_year_prices, bottom_symbols, 'Bottom', year, num_each)
+import yaml
+import os
+from typing import Dict, Any
 
-df = load_raw_data("2020-01-01", "2024-12-31", 'pricedata')
+config= load_config()
+df = load_raw_data(
+        config['data']['start_date'], 
+        config['data']['end_date'], 
+        basename=os.path.basename(config['data']['data_path']),
+        folder=config['data']['data_path'],
+    )
 # df looks like:
 #                                           Open      High       Low    Close       Volume
 # Open timestamp milliseconds symbol                                                      

@@ -2,7 +2,7 @@ import yaml
 import sys
 from typing import Dict, Any
 
-def load_config(config_path: str = "config.yaml") -> Dict[str, Any]:
+def load_config(config_path: str = "config/config.yaml") -> Dict[str, Any]:
     """Load configuration from YAML file."""
     with open(config_path, 'r') as file:
         config = yaml.safe_load(file)
@@ -11,7 +11,7 @@ def load_config(config_path: str = "config.yaml") -> Dict[str, Any]:
 def main():
     """Main function to run either or both strategies based on configuration."""
     # Load configuration
-    config = load_config("config.yaml")
+    config = load_config("config/config.yaml")
     
     print("=== Unified Trading Strategy Runner ===")
     print(f"Model: {config['model']['name']}")
@@ -38,7 +38,6 @@ def main():
     if run_predictive_utility:
         print("\n=== Running Predictive Utility Strategy ===")
         print(f"Trading strategy: {config['predictive_utility']['strategy']}")
-        print(f"Trading fee: {'0.0003' if config['predictive_utility']['use_fee'] else '0 (no fee)'}")
         print("=" * 48)
         
         try:
@@ -52,7 +51,6 @@ def main():
                 'model': config['model'],
                 'cuda': config['cuda'],
                 'trading': {
-                    'use_fee': config['predictive_utility']['use_fee'],
                     'strategy': config['predictive_utility']['strategy']
                 }
             }

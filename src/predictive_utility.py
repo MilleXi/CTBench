@@ -14,9 +14,9 @@ import pickle
 import torch
 from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
 from xgboost import XGBRegressor
-from ls_collect_alphas import compute_alpha_for_ocr_df
-from simulation import simulate_long_short_portfolio
-from trade_sim import TradeSimulator
+from src.ls_collect_alphas import compute_alpha_for_ocr_df
+from src.simulation import simulate_long_short_portfolio
+from src.trade_sim import TradeSimulator
 from model.utils import create_sliding_windows, split_by_kmeans
 from data.features import get_marketcap_usd
 from src.utils import load_returns, save_returns, StandardScaler
@@ -69,7 +69,7 @@ def initialize_model(model_name: str, config: Dict[str, Any], window_size: int,
     # Import the model class dynamically from the models folder
     try:
         # Assume the model class name follows convention: ModelNameModel
-        module_name = f"models.{model_name}"
+        module_name = f"model.{model_name}"
         class_name = f"{model_name.title()}Model"
         
         # Import the module
@@ -404,7 +404,8 @@ def backtest(config: Dict[str, Any]):
     combined_data = load_data(
         config['data']['start_date'],
         config['data']['end_date'],
-        folder=config['data']['data_path']
+        folder=config['data']['data_path'],
+        basename=os.path.basename(config['data']['data_path']),
     )
     
     if combined_data.empty:

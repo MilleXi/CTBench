@@ -124,15 +124,12 @@ class ExampleModel(nn.Module):
         Returns:
             reconstruction, mu, logvar
         """
-        if not self.is_trained:
-            raise ValueError("Model has not been trained yet.")
-        
         # Handle different input shapes for compatibility
         if x.dim() == 4:  # (B, 1, W, D) format
             B, C, W, D = x.shape
             if C != 1 or W != self.window_size or D != self.num_features:
                 raise ValueError(f"Expected input shape (B, 1, {self.window_size}, {self.num_features}) "
-                               f"but got {x.shape}")
+                            f"but got {x.shape}")
             # Convert to (B, D, W)
             x = x.squeeze(1).transpose(1, 2)
         elif x.dim() == 3:  # (B, D, W) format - already correct

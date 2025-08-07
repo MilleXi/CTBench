@@ -1,12 +1,12 @@
 import pandas as pd
 import os
 
-def load_data(start_date, end_date, folder, extra_cols=[]):
+def load_data(start_date, end_date, basename, folder, extra_cols=[]):
     # Create a unique cache file path based on folder and dates.
     # You might want to format start_date and end_date if they're datetime objects.
     if not os.path.exists("tmp"):
         os.makedirs("tmp")
-    cache_file = os.path.join("tmp", f"combined_data_{folder}_{start_date}_{end_date}.pkl")
+    cache_file = os.path.join("tmp", f"combined_data_{basename}_{start_date}_{end_date}.pkl")
     
     # If cache exists, load and return the cached data.
     if os.path.exists(cache_file):
@@ -15,7 +15,7 @@ def load_data(start_date, end_date, folder, extra_cols=[]):
         return combined_data
     
     cur_folder = os.getcwd()
-    merged_1h_path = os.path.join(cur_folder, "data", folder)
+    merged_1h_path = os.path.join(cur_folder, folder)
     
     symbols = []
     symbol_data = {}
@@ -72,12 +72,12 @@ def load_data(start_date, end_date, folder, extra_cols=[]):
     print(combined_data.head())
     return combined_data
 
-def load_raw_data(start_date, end_date, folder="pricedata"):
+def load_raw_data(start_date, end_date, basename, folder):
     # Create a unique cache file path based on folder and dates.
     # Using a slightly different name to distinguish from the old cache format.
     if not os.path.exists("tmp"):
         os.makedirs("tmp")
-    cache_file = os.path.join("tmp", f"combined_data_raw_multiindex_{folder}_{start_date}_{end_date}.pkl")
+    cache_file = os.path.join("tmp", f"combined_data_raw_multiindex_{basename}_{start_date}_{end_date}.pkl")
     
     # If cache exists, load and return the cached data.
     if os.path.exists(cache_file):

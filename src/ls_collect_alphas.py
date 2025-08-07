@@ -158,7 +158,21 @@ def extract_tsfresh_features(df):
 
 
 if __name__ == "__main__":
-    df = load_data('data/pricedata')
+    import yaml
+    import os
+    from typing import Dict, Any
+    def load_config(config_path: str = "config/config.yaml") -> Dict[str, Any]:
+        """Load configuration from YAML file."""
+        with open(config_path, 'r') as file:
+            config = yaml.safe_load(file)
+        return config
+    config= load_config()
+    df = load_data(
+            config['data']['start_date'], 
+            config['data']['end_date'], 
+            basename=os.path.basename(config['data']['data_path']),
+            folder=config['data']['data_path'],
+        )
     print(df.info())
     alphas = compute_alpha_for_ocr_df(df)
     # print the summary of the df, e.g. index names, columns, etc.

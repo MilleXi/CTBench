@@ -1,5 +1,5 @@
 api:
-  api_key: YOUR_API_KEY_HERE
+  api_key: YOUR_API_KEY_HERE # Your CoinGecko Pro API key
 
 data:
   data_path: "YOUR_DATA_PATH_HERE"  # Path to your data folder

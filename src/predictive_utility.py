@@ -70,7 +70,7 @@ def initialize_model(model_name: str, config: Dict[str, Any], window_size: int,
     try:
         # Assume the model class name follows convention: ModelNameModel
         module_name = f"model.{model_name}"
-        class_name = f"{model_name.title()}Model"
+        class_name = f"{model_name}Model"
         
         # Import the module
         model_module = importlib.import_module(module_name)

@@ -297,10 +297,10 @@ This will:
 #### Creating a Custom Model
 
 1. Add a new file in `model/`, e.g. `model/mymodel.py`
-2. Define a class `MyModelModel` with the required interface:
+2. Define a class `mymodelModel` with the required interface:
 
 ```python
-class MyModelModel(nn.Module):
+class mymodelModel(nn.Module):
     def __init__(self, window_size, num_features, device, scaler, **kwargs): ...
     def fit(self, windows, num_features): ...
     def generate(self, num_samples): ...

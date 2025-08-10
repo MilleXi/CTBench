@@ -1,13 +1,13 @@
 api:
-  api_key: YOUR_API_KEY_HERE # Your CoinGecko Pro API key
+  api_key: YOUR_API_KEY_HERE
 
 data:
-  data_path: "YOUR_DATA_PATH_HERE"  # Path to your data folder
+  data_path: "data/bn-spot-price-1h"  # Path to your data folder
   start_date: "2020-01-01"
   end_date: "2024-12-31"
 
 model:
-  name: "example"  # Model name
+  name: "TimeVAE2"  # Model name
 
 cuda:
   use_cuda: True
@@ -23,7 +23,6 @@ statistical_arbitrage:
 
 evaluation:
   do_evaluation: True
-  curves_directory: "equity_curves"  # Directory containing equity curve files
   file_pattern: "*equity_curve*.csv"  # Pattern to match equity curve files
   evaluate_by_year: False  # True for yearly evaluation, False for full period
   alpha: 0.05  # Significance level for VaR and ES (95% confidence level)

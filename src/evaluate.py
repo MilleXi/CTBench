@@ -283,13 +283,13 @@ def evaluate_xgboost_predictions(config: Dict[str, Any]):
 def parse_statistical_arbitrage_filename(filename):
     """
     Parse statistical arbitrage filename pattern:
-    "statistical_arbitrage_spotfull_top100_fee0_equity_curve_ae_window1_500_15_OU_2020-01-01_2024-12-31.csv"
+    "statistical_arbitrage_top100_fee0_equity_curve_ae_window1_500_15_OU_2020-01-01_2024-12-31.csv"
     
     Returns:
     --------
     dict: Parsed components or None if no match
     """
-    match = re.search(r'[^/]+_(future|spot|spotfull)_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+?)_\d+_\d+_OU_', 
+    match = re.search(r'[^/]+_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+?)_\d+_\d+_OU_', 
                       os.path.basename(filename))
     
     if match:
@@ -305,13 +305,13 @@ def parse_statistical_arbitrage_filename(filename):
 def parse_predictive_utility_filename(filename):
     """
     Parse predictive utility filename pattern:
-    "predictive_utility_spotfull_top100_fee0_equity_curve_coscigan_windowed_500_30_long_only_20.csv"
+    "predictive_utility_top100_fee0_equity_curve_coscigan_windowed_500_30_long_only_20.csv"
     
     Returns:
     --------
     dict: Parsed components or None if no match
     """
-    match = re.search(r'[^/]_(future|spot|spotfull)_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+)_\d+_\d+_([a-zA-Z_]+\d*)', 
+    match = re.search(r'[^/]_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+)_\d+_\d+_([a-zA-Z_]+\d*)', 
                       os.path.basename(filename))
     
     if match:
@@ -350,13 +350,12 @@ def evaluate_full_period(config: Dict[str, Any]):
     """
     Evaluate strategies over the full time period.
     """
-    curves_dir = config['evaluation']['curves_directory']
     file_pattern = config['evaluation']['file_pattern']
     alpha = config['evaluation']['alpha']
     trading_frequency = config['evaluation']['trading_frequency']
     
     # Find all equity curve files
-    file_path_pattern = os.path.join(curves_dir, file_pattern)
+    file_path_pattern = os.path.join(file_pattern)
     all_files = glob.glob(file_path_pattern)
     
     if not all_files:
@@ -412,14 +411,13 @@ def evaluate_by_year(config: Dict[str, Any]):
     """
     Evaluate strategies year by year.
     """
-    curves_dir = config['evaluation']['curves_directory']
     file_pattern = config['evaluation']['file_pattern']
     alpha = config['evaluation']['alpha']
     trading_frequency = config['evaluation']['trading_frequency']
     years = config['evaluation']['years']
     
     # Find all equity curve files
-    file_path_pattern = os.path.join(curves_dir, file_pattern)
+    file_path_pattern = os.path.join(file_pattern)
     all_files = glob.glob(file_path_pattern)
     
     if not all_files:

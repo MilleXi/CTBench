@@ -250,7 +250,7 @@ def preprocess_test_data(df):
         df_long.groupby(level='symbol')['close'].shift(-1) / df_long['close']
     )
 
-    alphas = compute_alpha_for_ocr_df(df_long, included_cols=['returns', 'ret_fwd', 'close', 'open'])
+    alphas = compute_alpha_for_ocr_df(df_long, included_cols=['returns', 'ret_fwd', 'close'])
     return alphas.reset_index()
 
 

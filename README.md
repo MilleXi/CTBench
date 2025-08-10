@@ -275,7 +275,6 @@ Config entries:
 * `evaluation.do_evaluation`: run after strategies complete
 * `evaluation.evaluate_by_year`: yearly vs aggregate
 * `evaluation.file_pattern`: filter curve files
-* `evaluation.curves_directory`: location of equity curves
 
 
 
@@ -313,7 +312,6 @@ class mymodelModel(nn.Module):
 
 #### Output Structure
 
-* `equity_curves/`: strategy performance CSVs
 * `xgboost_predictions/`: predictive regression results
 * `feature_importances/`: saved XGBoost feature importances
 * `performance_logs/`: TensorBoard logs (optional)

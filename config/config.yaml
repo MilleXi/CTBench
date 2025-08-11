@@ -2,12 +2,12 @@ api:
   api_key: YOUR_API_KEY_HERE
 
 data:
-  data_path: "data/bn-spot-price-1h"  # Path to your data folder
+  data_path: "YOUR_DATA_PATH_HERE"  # Path to your data folder
   start_date: "2020-01-01"
   end_date: "2024-12-31"
 
 model:
-  name: "TimeVAE2"  # Model name
+  name: "example"  # Model name
 
 cuda:
   use_cuda: True

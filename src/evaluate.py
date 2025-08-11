@@ -283,20 +283,19 @@ def evaluate_xgboost_predictions(config: Dict[str, Any]):
 def parse_statistical_arbitrage_filename(filename):
     """
     Parse statistical arbitrage filename pattern:
-    "statistical_arbitrage_top100_fee0_equity_curve_ae_window1_500_15_OU_2020-01-01_2024-12-31.csv"
+    "statistical_arbitrage_1754836663_top100_fee0_equity_curve_ae_window1_500_15_OU_2020-01-01_2024-12-31.csv"
     
     Returns:
     --------
     dict: Parsed components or None if no match
     """
-    match = re.search(r'[^/]+_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+?)_\d+_\d+_OU_', 
+    match = re.search(r'statistical_arbitrage.*?_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+?)_\d+_\d+_OU_', 
                       os.path.basename(filename))
     
     if match:
         return {
-            'asset_type': match.group(1),
-            'fee_level': match.group(2),
-            'strategy': match.group(3),
+            'fee_level': match.group(1),
+            'strategy': match.group(2),
             'strategy_type': 'statistical_arbitrage'
         }
     return None
@@ -305,21 +304,20 @@ def parse_statistical_arbitrage_filename(filename):
 def parse_predictive_utility_filename(filename):
     """
     Parse predictive utility filename pattern:
-    "predictive_utility_top100_fee0_equity_curve_coscigan_windowed_500_30_long_only_20.csv"
+    "predictive_utility_1754836663_top100_fee0_equity_curve_coscigan_windowed_500_30_long_only_20.csv"
     
     Returns:
     --------
     dict: Parsed components or None if no match
     """
-    match = re.search(r'[^/]_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+)_\d+_\d+_([a-zA-Z_]+\d*)', 
+    match = re.search(r'predictive_utility.*?_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+)_\d+_\d+_([a-zA-Z_]+\d*)', 
                       os.path.basename(filename))
     
     if match:
         return {
-            'asset_type': match.group(1),
-            'fee_level': match.group(2),
-            'strategy': match.group(3),
-            'trading_strategy': match.group(4),
+            'fee_level': match.group(1),
+            'strategy': match.group(2), 
+            'trading_strategy': match.group(3),
             'strategy_type': 'predictive_utility'
         }
     return None
@@ -365,7 +363,7 @@ def evaluate_full_period(config: Dict[str, Any]):
     print(f"\n{'='*80}")
     print(f"FULL PERIOD EVALUATION (α={alpha}, frequency={trading_frequency})")
     print(f"{'='*80}")
-    print(f"{'Strategy':<25} {'Type':<20} {'Asset':<10} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
+    print(f"{'Strategy':<25} {'Type':<20} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
     print("-" * 80)
     
     for file_path in sorted(all_files):
@@ -388,7 +386,6 @@ def evaluate_full_period(config: Dict[str, Any]):
             # Format output
             strategy_name = parsed['strategy']
             strategy_type = parsed['strategy_type']
-            asset_type = parsed['asset_type']
             fee_str = f"fee{parsed['fee_level']}"
             
             # Handle additional strategy info for predictive utility
@@ -398,7 +395,7 @@ def evaluate_full_period(config: Dict[str, Any]):
             cagr_pct = metrics['cagr'] * 100 if not np.isnan(metrics['cagr']) else np.nan
             mdd_pct = abs(metrics['max_drawdown']) * 100 if not np.isnan(metrics['max_drawdown']) else np.nan
             
-            print(f"{strategy_name:<25} {strategy_type:<20} {asset_type:<10} {fee_str:<6} "
+            print(f"{strategy_name:<25} {strategy_type:<20}{fee_str:<6} "
                   f"{cagr_pct:<10.4f} {metrics['sharpe']:<8.4f} {mdd_pct:<8.4f} "
                   f"{metrics['var']:<8.4f} {metrics['expected_shortfall']:<8.4f}")
             
@@ -432,7 +429,7 @@ def evaluate_by_year(config: Dict[str, Any]):
         print(f"\n{'='*60}")
         print(f"YEAR {year}")
         print(f"{'='*60}")
-        print(f"{'Strategy':<25} {'Type':<20} {'Asset':<10} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
+        print(f"{'Strategy':<25} {'Type':<20} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
         print("-" * 80)
         
         for file_path in sorted(all_files):
@@ -462,7 +459,6 @@ def evaluate_by_year(config: Dict[str, Any]):
                 # Format output
                 strategy_name = parsed['strategy']
                 strategy_type = parsed['strategy_type']
-                asset_type = parsed['asset_type']
                 fee_str = f"fee{parsed['fee_level']}"
                 
                 # Handle additional strategy info for predictive utility
@@ -472,7 +468,7 @@ def evaluate_by_year(config: Dict[str, Any]):
                 cagr_pct = metrics['cagr'] * 100 if not np.isnan(metrics['cagr']) else np.nan
                 mdd_pct = abs(metrics['max_drawdown']) * 100 if not np.isnan(metrics['max_drawdown']) else np.nan
                 
-                print(f"{strategy_name:<25} {strategy_type:<20} {asset_type:<10} {fee_str:<6} "
+                print(f"{strategy_name:<25} {strategy_type:<20} {fee_str:<6} "
                       f"{cagr_pct:<10.4f} {metrics['sharpe']:<8.4f} {mdd_pct:<8.4f} "
                       f"{metrics['var']:<8.4f} {metrics['expected_shortfall']:<8.4f}")
                 

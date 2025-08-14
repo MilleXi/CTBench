@@ -415,7 +415,7 @@ def backtest(config: Dict[str, Any]):
     simulator = TradeSimulator(initial_cash=10000.0, margin_ratio=2, trade_fee_rate=trading_fee)
 
     # Generate curve file name
-    curve_file_name = f"{FIXED_PARAMS['prefix']}_top{symbols_limit}_fee{math.ceil(trading_fee*10000)}_equity_curve_" \
+    curve_file_name = f"{FIXED_PARAMS['prefix']}_{int(time.time())}_top{symbols_limit}_fee{math.ceil(trading_fee*10000)}_equity_curve_" \
                       f"{config['model']['name']}_window{window_size}_{look_back_days}_{trading_days}_{post_model}_" \
                       f"{config['data']['start_date']}_{config['data']['end_date']}.csv"
 

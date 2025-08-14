@@ -6,12 +6,14 @@ import warnings
 import math
 import yaml
 import time
+import datetime
 import importlib
 from typing import Dict, Any, List
 import random
 import string
 import pickle
 import torch
+from torch.utils.tensorboard import SummaryWriter
 from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
 from xgboost import XGBRegressor
 from src.ls_collect_alphas import compute_alpha_for_ocr_df
@@ -35,6 +37,56 @@ FIXED_PARAMS = {
     'trading_fee': 0.0,  # Fee when use_fee is False
     'prefix_base': 'predictive_utility'
 }
+
+# TensorBoard logging directory
+TENSORBOARD_LOG_DIR = "performance_logs"
+os.makedirs(TENSORBOARD_LOG_DIR, exist_ok=True)
+
+
+def log_equity_curve_to_tensorboard(log_dir: str, run_name: str, equity_data: list, 
+                                   starting_time: datetime.datetime, frequency: str = 'hourly'):
+    """Log equity curve to TensorBoard for visualization."""
+    sanitized_run_name = run_name.replace('/', '_').replace('\\', '_').replace(':', '_').replace('.csv', '')
+    writer = SummaryWriter(log_dir=os.path.join(log_dir, sanitized_run_name))
+    
+    print(f"Logging equity curve to TensorBoard: {os.path.join(log_dir, sanitized_run_name)}")
+
+    unit = 60  # minutes
+    if frequency == 'hourly':
+        unit = 3600
+    elif frequency == 'daily':
+        unit = 86400
+    else:
+        raise ValueError(f"Invalid frequency: {frequency}")
+        
+    starting_step = int(starting_time.timestamp())
+    
+    # Check the format of the first element to ensure it's (datetime, value)
+    if equity_data and isinstance(equity_data[0], tuple) and len(equity_data[0]) == 2:
+        # Handle both datetime and timestamp formats
+        if isinstance(equity_data[0][0], datetime.datetime):
+            for timestamp, equity_value in equity_data:
+                step = int(timestamp.timestamp()) 
+                writer.add_scalar('Equity', equity_value, (step - starting_step) // unit)
+        elif isinstance(equity_data[0][0], pd.Timestamp):
+            for timestamp, equity_value in equity_data:
+                step = int(timestamp.timestamp()) 
+                writer.add_scalar('Equity', equity_value, (step - starting_step) // unit)
+        else:
+            # Assume it's already a timestamp or can be converted
+            for timestamp, equity_value in equity_data:
+                if hasattr(timestamp, 'timestamp'):
+                    step = int(timestamp.timestamp())
+                else:
+                    step = int(timestamp)  # Assume it's already a timestamp
+                writer.add_scalar('Equity', equity_value, (step - starting_step) // unit)
+    else:
+        print(f"Warning: equity_data format is not as expected for TensorBoard logging. Skipping for run {run_name}")
+        example_data = equity_data[:5] if equity_data else 'Empty list'
+        print(f"Expected list of datetime, float tuples, got: {example_data}")
+
+    writer.close()
+
 
 def setup_device(config: Dict[str, Any]) -> torch.device:
     """Setup CUDA device based on configuration."""
@@ -433,6 +485,7 @@ def backtest(config: Dict[str, Any]):
 
     pnl_log = []
     equity_curve = []
+    first_trading_start = None
 
     simulator = TradeSimulator(initial_cash=10000.0, margin_ratio=2, trade_fee_rate=trading_fee)
 
@@ -455,6 +508,10 @@ def backtest(config: Dict[str, Any]):
         
         if trading_start > end_dt:
             break
+
+        # Track the first trading start time for TensorBoard logging
+        if first_trading_start is None:
+            first_trading_start = trading_start
 
         trading_start_adjusted = trading_start - pd.Timedelta(hours=window_size-1)
         test_data_original = combined_data[(combined_data.index >= trading_start) & (combined_data.index <= trading_end)]
@@ -682,6 +739,12 @@ def backtest(config: Dict[str, Any]):
             if equity_curve and eq_curve_part:
                 last_time_in_main = equity_curve[-1][0]
                 eq_curve_part = [(t, eq) for (t, eq) in eq_curve_part if t != last_time_in_main]
+            
+            # Log to TensorBoard for this iteration
+            if first_trading_start is not None:
+                tb_run_name = os.path.basename(curve_file_name)
+                log_equity_curve_to_tensorboard(TENSORBOARD_LOG_DIR, tb_run_name, eq_curve_part, first_trading_start)
+            
             equity_curve.extend(eq_curve_part)
 
         # Compute the P&L of this segment

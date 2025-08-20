@@ -228,7 +228,7 @@ def process_generated_samples(generated_samples_scaled: np.ndarray,
     return processed_dataframes
 
 
-def train_xgboost_for_future_log_return(dfs, feature_file_name):
+def train_xgboost_for_future_log_return(dfs, feature_file_name, model_name, file_id):
     """Train XGBoost model for predicting future log returns."""
     # Randomly split dfs into train and test, 95% train and 5% test
     train_dfs = dfs[:int(len(dfs) * 0.95)]
@@ -282,9 +282,11 @@ def train_xgboost_for_future_log_return(dfs, feature_file_name):
     print("===== Feature Importances =====")
     print(feature_importance_df)
     
-    # Save feature importance to a CSV file
-    os.makedirs('feature_importances', exist_ok=True)
-    feature_importance_df.to_csv(f'feature_importances/{feature_file_name}.csv', index=False)
+    # Save feature importance to a CSV file with structured directory
+    feature_importances_base_dir = "feature_importances"
+    feature_importances_dir = os.path.join(feature_importances_base_dir, model_name, file_id)
+    os.makedirs(feature_importances_dir, exist_ok=True)
+    feature_importance_df.to_csv(os.path.join(feature_importances_dir, f'{feature_file_name}.csv'), index=False)
 
     return model
 
@@ -690,7 +692,7 @@ def backtest(config: Dict[str, Any]):
             continue
 
         # Train XGBoost
-        xgb_model = train_xgboost_for_future_log_return(alphas_dfs, ts + '_' + prefix)
+        xgb_model = train_xgboost_for_future_log_return(alphas_dfs, ts + '_' + prefix, model_name, file_id)
         test_features = preprocess_test_data(test_data)
         
         # ===== NEW: Make predictions and save y_true, y_pred =====

@@ -636,7 +636,11 @@ def backtest(config: Dict[str, Any]):
 
         print(f"Target total generated samples: {limit_total}")
         ts = trading_start.strftime('%Y%m%d') + '_' + model_name + '_' + str(window_size) + '_' + str(num_clusters)
-        save_path = os.path.join(os.getcwd(), 'saved_returns')
+        
+        # Create structured save path for saved_returns: saved_returns/model_name/file_id/
+        saved_returns_base_dir = "saved_returns"
+        save_path = os.path.join(saved_returns_base_dir, model_name, file_id)
+        os.makedirs(save_path, exist_ok=True)
         loaded_from_disk = False
         
         if model_name == 'original':  # Directly use the original data to test
@@ -704,7 +708,7 @@ def backtest(config: Dict[str, Any]):
         timestamps = test_features['date'].values
         symbols = test_features['symbol'].values
         
-        # Save XGBoost predictions for evaluation
+        # Save XGBoost predictions for evaluation with new structure
         # Format: xgboost_predictions/model_name/file_id/filename.pkl
         prediction_filename = f"xgb_predictions_{ts}_{trading_start.strftime('%Y%m%d')}"
         

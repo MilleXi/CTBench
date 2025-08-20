@@ -151,134 +151,162 @@ def calc_ic_ir_cross_sectional(df):
     return ic_mean, ir
 
 
+def get_strategy_info_from_config(config: Dict[str, Any]) -> str:
+    """
+    Extract strategy information from config for XGBoost evaluation.
+    """
+    strategy_parts = []
+    
+    # Check predictive utility strategy
+    if config.get('predictive_utility', {}).get('do_predictive_utility', False):
+        pred_strategy = config.get('predictive_utility', {}).get('strategy', 'unknown')
+        strategy_parts.append(f"predictive_utility_{pred_strategy}")
+    
+    # Check statistical arbitrage strategy
+    if config.get('statistical_arbitrage', {}).get('do_statistical_arbitrage', False):
+        strategy_parts.append("statistical_arbitrage")
+    
+    # Check model info
+    model_name = config.get('model', {}).get('name', 'unknown_model')
+    strategy_parts.append(model_name)
+    
+    return "_".join(strategy_parts) if strategy_parts else "unknown_strategy"
+
+
 def evaluate_xgboost_predictions(config: Dict[str, Any]):
     """
-    Evaluate XGBoost predictions with IC/IR metrics.
+    Evaluate XGBoost predictions with IC/IR metrics using new directory structure.
+    Directory structure: xgboost_predictions/model_name/file_id/prediction_files.pkl
     """
-    print(f"\n{'='*80}")
+    print(f"\n{'='*100}")
     print("XGBOOST PREDICTION EVALUATION")
-    print(f"{'='*80}")
+    print(f"{'='*100}")
     
-    predictions_dir = "xgboost_predictions"
+    predictions_base_dir = "xgboost_predictions"
     
-    if not os.path.exists(predictions_dir):
-        print(f"XGBoost predictions directory not found: {predictions_dir}")
+    if not os.path.exists(predictions_base_dir):
+        print(f"XGBoost predictions directory not found: {predictions_base_dir}")
         return
     
     # Check evaluation mode
     evaluate_by_year_flag = config['evaluation'].get('evaluate_by_year', False)
     
-
-    grouped_dfs = defaultdict(list)
+    # Collect all prediction results with metadata
+    all_results = []
     
-    for folder in sorted(os.listdir(predictions_dir)):
-        folder_path = os.path.join(predictions_dir, folder)
-        if not os.path.isdir(folder_path):
+    # Traverse the new directory structure: model_name/file_id/prediction_files
+    for model_name in sorted(os.listdir(predictions_base_dir)):
+        model_path = os.path.join(predictions_base_dir, model_name)
+        if not os.path.isdir(model_path):
             continue
             
-        # Extract year from folder name (assuming YYYYMMDD format)
-        if len(folder) >= 4 and folder[:4].isdigit():
-            folder_year = folder[:4]
-        else:
-            continue
-        
-        # Find all pickle files in this folder
-        for pred_file in os.listdir(folder_path):
-            if pred_file.endswith('.pkl'):
-                result_path = os.path.join(folder_path, pred_file)
-                
-                try:
-                    with open(result_path, "rb") as f:
-                        data = pickle.load(f)
-                        df = pd.DataFrame(data)
-                        
-                        # Rename columns if necessary
-                        if "timestamps" in df.columns:
-                            df.rename(columns={"timestamps": "timestamp"}, inplace=True)
-                        if "symbols" in df.columns:
-                            df.rename(columns={"symbols": "symbol"}, inplace=True)
+        for file_id in sorted(os.listdir(model_path)):
+            file_id_path = os.path.join(model_path, file_id)
+            if not os.path.isdir(file_id_path):
+                continue
+            
+            # Collect all prediction dataframes for this model/file_id combination
+            prediction_dfs = []
+            
+            for pred_file in os.listdir(file_id_path):
+                if pred_file.endswith('.pkl'):
+                    result_path = os.path.join(file_id_path, pred_file)
+                    
+                    try:
+                        with open(result_path, "rb") as f:
+                            data = pickle.load(f)
+                            df = pd.DataFrame(data)
                             
-                        df["timestamp"] = pd.to_datetime(df["timestamp"])
-                        grouped_dfs[folder_year].append(df)
-                        
-                except Exception as e:
-                    print(f"Error loading {result_path}: {e}")
-                    continue
+                            # Rename columns if necessary
+                            if "timestamps" in df.columns:
+                                df.rename(columns={"timestamps": "timestamp"}, inplace=True)
+                            if "symbols" in df.columns:
+                                df.rename(columns={"symbols": "symbol"}, inplace=True)
+                                
+                            df["timestamp"] = pd.to_datetime(df["timestamp"])
+                            prediction_dfs.append(df)
+                            
+                    except Exception as e:
+                        print(f"Error loading {result_path}: {e}")
+                        continue
+            
+            if prediction_dfs:
+                # Combine all predictions for this model/file_id
+                combined_df = pd.concat(prediction_dfs, ignore_index=True)
+                all_results.append({
+                    'model_name': model_name,
+                    'file_id': file_id,
+                    'df': combined_df
+                })
     
-    if not grouped_dfs:
+    if not all_results:
         print("No XGBoost prediction data found.")
         return
     
     if evaluate_by_year_flag:
+        # Group results by year and display per-year metrics for each model/file_id
+        print(f"\n{'Strategy':<25} {'Type':<20} {'File_ID':<12} {'Year':<6} {'MSE':<12} {'MAE':<8} {'IC':<8} {'IR':<8}")
+        print("-" * 100)
         
-        print("\n[Per-Year XGBoost Metrics]")
-        print(f"{'Year':<6} {'MSE':<12} {'MAE':<8} {'IC':<8} {'IR':<8}")
-        print("-" * 50)
-        
-        yearly_metrics = {}
-        
-        for year, dfs in grouped_dfs.items():
-            if not dfs:
-                continue
+        for result in all_results:
+            model_name = result['model_name']
+            file_id = result['file_id']
+            df = result['df']
+            
+            # Group by year
+            df['year'] = df['timestamp'].dt.year
+            yearly_groups = df.groupby('year')
+            
+            for year, year_df in yearly_groups:
+                y_true = year_df["y_true"].values
+                y_pred = year_df["y_pred"].values
                 
-            df_year = pd.concat(dfs, ignore_index=True)
-            y_true = df_year["y_true"].values
-            y_pred = df_year["y_pred"].values
+                # Remove NaN values
+                valid_mask = ~(np.isnan(y_true) | np.isnan(y_pred))
+                y_true = y_true[valid_mask]
+                y_pred = y_pred[valid_mask]
+                year_df_clean = year_df[valid_mask].reset_index(drop=True)
+                
+                if len(y_true) == 0:
+                    continue
+                
+                mse = mean_squared_error(y_true, y_pred)
+                mae = mean_absolute_error(y_true, y_pred)
+                ic, ir = calc_ic_ir_cross_sectional(year_df_clean)
+                
+                print(f"{model_name:<25} {'xgboost':<20} {file_id:<12} {year:<6} "
+                      f"{mse:<12.6f} {mae:<8.6f} {ic:<8.4f} {ir:<8.4f}")
+    else:
+        # Display overall metrics for each model/file_id combination
+        print(f"\n{'Strategy':<25} {'Type':<20} {'File_ID':<12} {'MSE':<12} {'MAE':<8} {'IC':<8} {'IR':<8}")
+        print("-" * 100)
+        
+        for result in all_results:
+            model_name = result['model_name']
+            file_id = result['file_id']
+            df = result['df']
+            
+            y_true = df["y_true"].values
+            y_pred = df["y_pred"].values
             
             # Remove NaN values
             valid_mask = ~(np.isnan(y_true) | np.isnan(y_pred))
             y_true = y_true[valid_mask]
             y_pred = y_pred[valid_mask]
-            df_year_clean = df_year[valid_mask].reset_index(drop=True)
+            df_clean = df[valid_mask].reset_index(drop=True)
             
             if len(y_true) == 0:
-                print(f"{year:<6} No valid data")
+                print(f"{model_name:<25} {'xgboost':<20} {file_id:<12} No valid data")
                 continue
             
             mse = mean_squared_error(y_true, y_pred)
             mae = mean_absolute_error(y_true, y_pred)
-            ic, ir = calc_ic_ir_cross_sectional(df_year_clean)
+            ic, ir = calc_ic_ir_cross_sectional(df_clean)
             
-            yearly_metrics[year] = {
-                "MSE": mse,
-                "MAE": mae,
-                "IC": ic,
-                "IR": ir
-            }
+            print(f"{model_name:<25} {'xgboost':<20} {file_id:<12} "
+                  f"{mse:<12.6f} {mae:<8.6f} {ic:<8.4f} {ir:<8.4f}")
             
-            print(f"{year:<6} {mse:<12.6f} {mae:<8.6f} {ic:<8.4f} {ir:<8.4f}")
-    else:
-
-        all_df = pd.concat([df for dfs in grouped_dfs.values() for df in dfs], ignore_index=True)
-        
-        if all_df.empty:
-            print("No data available for evaluation.")
-            return
             
-        y_true_all = all_df["y_true"].values
-        y_pred_all = all_df["y_pred"].values
-        
-        # Remove NaN values
-        valid_mask = ~(np.isnan(y_true_all) | np.isnan(y_pred_all))
-        y_true_all = y_true_all[valid_mask]
-        y_pred_all = y_pred_all[valid_mask]
-        all_df_clean = all_df[valid_mask].reset_index(drop=True)
-        
-        if len(y_true_all) == 0:
-            print("No valid prediction data found.")
-            return
-        
-        mse_all = mean_squared_error(y_true_all, y_pred_all)
-        mae_all = mean_absolute_error(y_true_all, y_pred_all)
-        ic_all, ir_all = calc_ic_ir_cross_sectional(all_df_clean)
-        
-        print(f"\n[Overall XGBoost Metrics]")
-        print(f"MSE: {mse_all:.6f}")
-        print(f"MAE: {mae_all:.6f}")
-        print(f"IC:  {ic_all:.4f}")
-        print(f"IR:  {ir_all:.4f}")
-        print(f"Total Predictions: {len(y_true_all)}")
-
 
 def parse_statistical_arbitrage_filename(filename):
     """
@@ -289,13 +317,14 @@ def parse_statistical_arbitrage_filename(filename):
     --------
     dict: Parsed components or None if no match
     """
-    match = re.search(r'statistical_arbitrage.*?_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+?)_\d+_\d+_OU_', 
+    match = re.search(r'statistical_arbitrage_(\d+)_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+?)_\d+_\d+_OU_', 
                       os.path.basename(filename))
     
     if match:
         return {
-            'fee_level': match.group(1),
-            'strategy': match.group(2),
+            'file_id': match.group(1),
+            'fee_level': match.group(2),
+            'strategy': match.group(3),
             'strategy_type': 'statistical_arbitrage'
         }
     return None
@@ -310,14 +339,15 @@ def parse_predictive_utility_filename(filename):
     --------
     dict: Parsed components or None if no match
     """
-    match = re.search(r'predictive_utility.*?_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+)_\d+_\d+_([a-zA-Z_]+\d*)', 
+    match = re.search(r'predictive_utility_(\d+)_top\d+_fee(\d+)_equity_curve_([a-zA-Z0-9_]+)_\d+_\d+_([a-zA-Z_]+\d*)', 
                       os.path.basename(filename))
     
     if match:
         return {
-            'fee_level': match.group(1),
-            'strategy': match.group(2), 
-            'trading_strategy': match.group(3),
+            'file_id': match.group(1),
+            'fee_level': match.group(2),
+            'strategy': match.group(3), 
+            'trading_strategy': match.group(4),
             'strategy_type': 'predictive_utility'
         }
     return None
@@ -360,11 +390,11 @@ def evaluate_full_period(config: Dict[str, Any]):
         print(f"No files found matching pattern: {file_path_pattern}")
         return
     
-    print(f"\n{'='*80}")
+    print(f"\n{'='*100}")
     print(f"FULL PERIOD EVALUATION (α={alpha}, frequency={trading_frequency})")
-    print(f"{'='*80}")
-    print(f"{'Strategy':<25} {'Type':<20} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
-    print("-" * 80)
+    print(f"{'='*100}")
+    print(f"{'Strategy':<25} {'Type':<20} {'File_ID':<12} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
+    print("-" * 100)
     
     for file_path in sorted(all_files):
         try:
@@ -386,6 +416,7 @@ def evaluate_full_period(config: Dict[str, Any]):
             # Format output
             strategy_name = parsed['strategy']
             strategy_type = parsed['strategy_type']
+            file_id = parsed['file_id']
             fee_str = f"fee{parsed['fee_level']}"
             
             # Handle additional strategy info for predictive utility
@@ -395,7 +426,7 @@ def evaluate_full_period(config: Dict[str, Any]):
             cagr_pct = metrics['cagr'] * 100 if not np.isnan(metrics['cagr']) else np.nan
             mdd_pct = abs(metrics['max_drawdown']) * 100 if not np.isnan(metrics['max_drawdown']) else np.nan
             
-            print(f"{strategy_name:<25} {strategy_type:<20}{fee_str:<6} "
+            print(f"{strategy_name:<25} {strategy_type:<20} {file_id:<12} {fee_str:<6} "
                   f"{cagr_pct:<10.4f} {metrics['sharpe']:<8.4f} {mdd_pct:<8.4f} "
                   f"{metrics['var']:<8.4f} {metrics['expected_shortfall']:<8.4f}")
             
@@ -421,16 +452,16 @@ def evaluate_by_year(config: Dict[str, Any]):
         print(f"No files found matching pattern: {file_path_pattern}")
         return
     
-    print(f"\n{'='*80}")
+    print(f"\n{'='*100}")
     print(f"YEARLY EVALUATION (α={alpha}, frequency={trading_frequency})")
-    print(f"{'='*80}")
+    print(f"{'='*100}")
     
     for year in years:
-        print(f"\n{'='*60}")
+        print(f"\n{'='*80}")
         print(f"YEAR {year}")
-        print(f"{'='*60}")
-        print(f"{'Strategy':<25} {'Type':<20} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
-        print("-" * 80)
+        print(f"{'='*80}")
+        print(f"{'Strategy':<25} {'Type':<20} {'File_ID':<12} {'Fee':<6} {'CAGR(%)':<10} {'Sharpe':<8} {'MDD(%)':<8} {'VaR':<8} {'ES':<8}")
+        print("-" * 100)
         
         for file_path in sorted(all_files):
             try:
@@ -459,6 +490,7 @@ def evaluate_by_year(config: Dict[str, Any]):
                 # Format output
                 strategy_name = parsed['strategy']
                 strategy_type = parsed['strategy_type']
+                file_id = parsed['file_id']
                 fee_str = f"fee{parsed['fee_level']}"
                 
                 # Handle additional strategy info for predictive utility
@@ -468,7 +500,7 @@ def evaluate_by_year(config: Dict[str, Any]):
                 cagr_pct = metrics['cagr'] * 100 if not np.isnan(metrics['cagr']) else np.nan
                 mdd_pct = abs(metrics['max_drawdown']) * 100 if not np.isnan(metrics['max_drawdown']) else np.nan
                 
-                print(f"{strategy_name:<25} {strategy_type:<20} {fee_str:<6} "
+                print(f"{strategy_name:<25} {strategy_type:<20} {file_id:<12} {fee_str:<6} "
                       f"{cagr_pct:<10.4f} {metrics['sharpe']:<8.4f} {mdd_pct:<8.4f} "
                       f"{metrics['var']:<8.4f} {metrics['expected_shortfall']:<8.4f}")
                 
@@ -476,31 +508,3 @@ def evaluate_by_year(config: Dict[str, Any]):
                 print(f"Error processing {os.path.basename(file_path)} for year {year}: {e}")
                 continue
 
-
-def main():
-    """Main evaluation function."""
-    config = load_config("config/config.yaml")  # Use unified config
-    
-    # Check if evaluation is enabled
-    if not config.get('evaluation', {}).get('do_evaluation', False):
-        print("Evaluation is disabled in configuration.")
-        return
-    
-    # Check evaluation mode
-    evaluate_by_year_flag = config['evaluation'].get('evaluate_by_year', False)
-    
-    # Evaluate equity curves (always run this)
-    if evaluate_by_year_flag:
-        evaluate_by_year(config)
-    else:
-        evaluate_full_period(config)
-    
-    # Evaluate XGBoost predictions only if predictive_utility is enabled
-    if config.get('predictive_utility', {}).get('do_predictive_utility', False):
-        evaluate_xgboost_predictions(config)
-    else:
-        print("\nSkipping XGBoost prediction evaluation (predictive_utility not enabled)")
-
-
-if __name__ == "__main__":
-    main()

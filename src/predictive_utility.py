@@ -475,9 +475,11 @@ def backtest(config: Dict[str, Any]):
     num_clusters = FIXED_PARAMS['num_clusters']
     trading_fee = get_trading_fee(config)
     trading_strategy = config['trading']['strategy']
+    model_name = config['model']['name']
     
     # Generate prefix with timestamp
     prefix = f"{FIXED_PARAMS['prefix_base']}_{int(time.time())}"
+    file_id = prefix.split('_')[-1]  # Extract timestamp as file ID
     
     start_dt = pd.to_datetime(config['data']['start_date'])
     end_dt = pd.to_datetime(config['data']['end_date'])
@@ -491,10 +493,11 @@ def backtest(config: Dict[str, Any]):
 
     # Generate curve file name
     curve_file_name = f"{prefix}_top{symbols_limit}_fee{math.ceil(trading_fee*10000)}_equity_curve_" \
-                      f"{config['model']['name']}_{look_back_days}_{trading_days}_{trading_strategy}.csv"
+                      f"{model_name}_{look_back_days}_{trading_days}_{trading_strategy}.csv"
 
-    # Create directory for saving XGBoost predictions
-    xgb_predictions_dir = "xgboost_predictions"
+    # Create directory for saving XGBoost predictions with new structure
+    xgb_predictions_base_dir = "xgboost_predictions"
+    xgb_predictions_dir = os.path.join(xgb_predictions_base_dir, model_name, file_id)
     os.makedirs(xgb_predictions_dir, exist_ok=True)
 
     for i in range(0, len(daily_periods) - look_back_days - trading_days + 1, trading_days):
@@ -576,7 +579,7 @@ def backtest(config: Dict[str, Any]):
             print(f"Skipping iteration {i}: Empty training or testing data after filtering.")
             continue
             
-        print(f"Params: model={config['model']['name']}, days={look_back_days}-{trading_days}, "
+        print(f"Params: model={model_name}, days={look_back_days}-{trading_days}, "
               f"symbols={len(valid_symbols)}/{len(coverage_symbols)}, strategy={trading_strategy}")
 
         # 2) Compute log-returns
@@ -632,11 +635,11 @@ def backtest(config: Dict[str, Any]):
             limit_total = target_samples_total
 
         print(f"Target total generated samples: {limit_total}")
-        ts = trading_start.strftime('%Y%m%d') + '_' + config['model']['name'] + '_' + str(window_size) + '_' + str(num_clusters)
+        ts = trading_start.strftime('%Y%m%d') + '_' + model_name + '_' + str(window_size) + '_' + str(num_clusters)
         save_path = os.path.join(os.getcwd(), 'saved_returns')
         loaded_from_disk = False
         
-        if config['model']['name'] == 'original':  # Directly use the original data to test
+        if model_name == 'original':  # Directly use the original data to test
             train_returns_windowed = gen_train_returns_windowed(train_returns_scaled, window_size)
             generated_samples = train_returns_windowed
             print('Using original data to test')
@@ -649,7 +652,7 @@ def backtest(config: Dict[str, Any]):
                 print(f'No generated samples found for {ts}, training from scratch')
                 generated_samples = train_cluster_models_sequential(
                     clustered_windows_list=clustered_windows_list,
-                    model_name=config['model']['name'],
+                    model_name=model_name,
                     config=config,
                     window_size=window_size,
                     num_features=len(valid_symbols),
@@ -664,7 +667,7 @@ def backtest(config: Dict[str, Any]):
             print(f"Skipping iteration {i}: No samples generated from cluster models.")
             continue
 
-        if config['model']['name'] != 'original':
+        if model_name != 'original':
             save_returns(generated_samples, train_returns_windowed, scaler, save_path, timestamp=ts)
 
         # Process generated samples into DataFrames
@@ -702,16 +705,15 @@ def backtest(config: Dict[str, Any]):
         symbols = test_features['symbol'].values
         
         # Save XGBoost predictions for evaluation
-        # Use trading_start date as folder name (YYYYMMDD format)
-        folder_name = trading_start.strftime('%Y%m%d')
-        prediction_filename = f"xgb_predictions_{ts}_{prefix}"
+        # Format: xgboost_predictions/model_name/file_id/filename.pkl
+        prediction_filename = f"xgb_predictions_{ts}_{trading_start.strftime('%Y%m%d')}"
         
         save_xgboost_predictions(
             y_true=y_true,
             y_pred=y_pred,
             timestamps=timestamps,
             symbols=symbols,
-            save_dir=os.path.join(xgb_predictions_dir, folder_name),
+            save_dir=xgb_predictions_dir,
             filename=prediction_filename
         )
         # ===== END NEW SECTION =====

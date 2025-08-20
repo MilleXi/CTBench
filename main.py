@@ -103,7 +103,7 @@ def main():
         
         try:
             # Import evaluation functions
-            from src.evaluate import evaluate_full_period, evaluate_by_year
+            from src.evaluate import evaluate_full_period, evaluate_by_year, evaluate_xgboost_predictions
             
             # Check evaluation mode
             evaluate_by_year_flag = config['evaluation'].get('evaluate_by_year', False)
@@ -116,6 +116,18 @@ def main():
                 evaluate_full_period(config)
             
             print("Strategy Evaluation completed successfully.")
+            
+            # Additional XGBoost evaluation for predictive utility strategy
+            # This will run regardless of whether predictive_utility was run in this session
+            # as it evaluates existing prediction files
+            try:
+                print("\n=== Running XGBoost Predictions Evaluation ===")
+                evaluate_xgboost_predictions(config)
+                print("XGBoost Predictions Evaluation completed successfully.")
+                
+            except Exception as e:
+                print(f"Error running XGBoost predictions evaluation: {e}")
+                print("This is normal if no XGBoost prediction files exist.")
             
         except ImportError as e:
             print(f"Error importing evaluation module: {e}")

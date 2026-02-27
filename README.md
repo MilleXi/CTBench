@@ -328,3 +328,19 @@ class mymodelModel(nn.Module):
 * `xgboost_predictions/`: predictive regression results
 * `feature_importances/`: saved XGBoost feature importances
 * `performance_logs/`: TensorBoard logs (optional)
+
+
+
+## Citation
+
+```text
+@inproceedings{
+  ang2025ctbench,
+  title={CTBench: Cryptocurrency Time Series Generation Benchmark},
+  author={Ang, Yihao and Wang, Qiang and Huang, Qiang and Bao, Yifan and Xi, Xinyu and Tung, Anthony KH and Jin, Chen and Huang, Zhiyong},
+  booktitle={The Fourteenth International Conference on Learning Representations},
+  year={2026},
+  url={https://openreview.net/forum?id=RzT2sombPD}
+}
+```
+

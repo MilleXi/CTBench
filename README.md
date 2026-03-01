@@ -3,7 +3,7 @@
 </div>
 
 
-This repository presents CTBench, the first comprehensive Time Series Generation benchmark tailored for the cryptocurrency domain. Thank you for your interest!
+This repository presents **[CTBench](https://openreview.net/pdf?id=RzT2sombPD)**, the first comprehensive Time Series Generation benchmark tailored for the cryptocurrency domain. Thank you for your interest!
 
 
 <p align="center">
